@@ -2,6 +2,7 @@
 import argparse
 
 from . import storage
+from .budget import check_budget, format_budget, validate_budget_input
 from .formatters import FORMATTERS, get_formatter
 from .models import make_expense, total, totals_by_category
 
@@ -37,6 +38,11 @@ def cmd_export(args):
     print(f"Exported {len(rows)} expenses to {args.output}")
 
 
+def cmd_budget(args):
+    category, spent, limit = validate_budget_input(args.category, args.spent, args.limit)
+    print(format_budget(check_budget(category, spent, limit)))
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="expense-tracker")
     sub = p.add_subparsers(dest="command", required=True)
@@ -60,6 +66,12 @@ def build_parser():
     ex.add_argument("output")
     ex.add_argument("--format", default="csv", choices=sorted(FORMATTERS))
     ex.set_defaults(func=cmd_export)
+
+    b = sub.add_parser("budget", help="check spending against a monthly limit")
+    b.add_argument("category")
+    b.add_argument("spent")
+    b.add_argument("limit")
+    b.set_defaults(func=cmd_budget)
     return p
 
 
