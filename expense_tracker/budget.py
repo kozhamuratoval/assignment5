@@ -5,12 +5,25 @@ Three layers, kept separate on purpose:
   check_budget()           -> pure rule: percent used, remaining, status
   format_budget()          -> text shown to the user
 """
+import re
 from dataclasses import dataclass
 
 from .models import CATEGORIES
 
 MAX_AMOUNT = 1_000_000
 WARNING_RATIO = 0.8
+# Plain decimal only: digits, optional point, at most 2 decimals.
+# Rejects nan, inf, 1e3, 1_000, -1, 0x10 (review findings R6-1, R6-2).
+AMOUNT_RE = re.compile(r"[0-9]{1,7}(\.[0-9]{1,2})?")
+SPENT_ERROR = "spent must be a number >= 0 with at most 2 decimals"
+LIMIT_ERROR = "limit must be a number > 0 with at most 2 decimals"
+
+
+def _parse_amount(raw, message):
+    text = str(raw).strip()
+    if not AMOUNT_RE.fullmatch(text):
+        raise ValueError(message)
+    return float(text)
 
 
 @dataclass(frozen=True)
@@ -27,18 +40,10 @@ def validate_budget_input(category, spent, limit):
     category = str(category).strip().lower()
     if category not in CATEGORIES:
         raise ValueError(f"unknown category: {category}")
-    try:
-        spent = float(spent)
-    except ValueError:
-        raise ValueError("spent must be a number >= 0") from None
-    if spent < 0:
-        raise ValueError("spent must be a number >= 0")
-    try:
-        limit = float(limit)
-    except ValueError:
-        raise ValueError("limit must be a number > 0") from None
+    spent = _parse_amount(spent, SPENT_ERROR)
+    limit = _parse_amount(limit, LIMIT_ERROR)
     if limit <= 0:
-        raise ValueError("limit must be a number > 0")
+        raise ValueError(LIMIT_ERROR)
     if spent > MAX_AMOUNT or limit > MAX_AMOUNT:
         raise ValueError(f"value too large (max {MAX_AMOUNT})")
     return category, spent, limit

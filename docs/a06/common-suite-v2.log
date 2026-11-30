@@ -1,0 +1,19 @@
+# Common suite after review fixes
+$ python -m pytest -q -p no:cacheprovider
+44 passed in 0.14s
+$ python -m pytest tests/test_budget.py -v -p no:cacheprovider
+tests/test_budget.py::test_common_suite[TC01] PASSED
+tests/test_budget.py::test_common_suite[TC02] PASSED
+tests/test_budget.py::test_common_suite[TC03] PASSED
+tests/test_budget.py::test_common_suite[TC04] PASSED
+tests/test_budget.py::test_common_suite[TC05] PASSED
+tests/test_budget.py::test_common_suite[TC06] PASSED
+tests/test_budget.py::test_common_suite[TC07] PASSED
+tests/test_budget.py::test_common_suite[TC08] PASSED
+tests/test_budget.py::test_common_suite[TC09] PASSED
+tests/test_budget.py::test_common_suite[TC10] PASSED
+tests/test_budget.py::test_common_suite[TC11] PASSED
+tests/test_budget.py::test_common_suite[TC12] PASSED
+tests/test_budget.py::test_common_suite[TC13] PASSED
+tests/test_budget.py::test_common_suite[TC14] PASSED
+tests/test_budget.py::test_common_suite[TC15] PASSED

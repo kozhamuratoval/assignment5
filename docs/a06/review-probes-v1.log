@@ -1,0 +1,35 @@
+# Agentic review probes on v1 (a6f9dc2), read-only, 2026-11-30T17:07:25Z
+$ python -m expense_tracker budget food nan 100
+food: nan% used, nan remaining - OVER
+[exit 0]
+$ python -m expense_tracker budget food 50 nan
+food: nan% used, nan remaining - OVER
+[exit 0]
+$ python -m expense_tracker budget food 1e3 2000
+food: 50.0% used, 1000.00 remaining - OK
+[exit 0]
+$ python -m expense_tracker budget food 1_000 2000
+food: 50.0% used, 1000.00 remaining - OK
+[exit 0]
+$ python -m expense_tracker budget food ' 50 ' 100
+food: 50.0% used, 50.00 remaining - OK
+[exit 0]
+$ python -m expense_tracker budget FOOD 50 100
+food: 50.0% used, 50.00 remaining - OK
+[exit 0]
+$ python -m expense_tracker budget food 79.99 100
+food: 80.0% used, 20.01 remaining - OK
+[exit 0]
+$ python -m expense_tracker budget food 80 100
+food: 80.0% used, 20.00 remaining - WARNING
+[exit 0]
+$ python -m expense_tracker budget food inf 100
+error: value too large (max 1000000)
+[exit 2]
+
+$ grep -n "budget" AGENTS.md
+[exit 1]
+$ ls tests/ | grep budget
+[exit 1]
+$ ruff check --select S,B expense_tracker/budget.py
+All checks passed!

@@ -11,14 +11,15 @@ access and no production deployment.
 ## Architecture
 | Path | Responsibility |
 |---|---|
-| `expense_tracker/cli.py` | argparse commands (`add`, `list`, `report`, `export`); I/O only |
+| `expense_tracker/cli.py` | argparse commands (`add`, `list`, `report`, `export`, `budget`); I/O only |
+| `expense_tracker/budget.py` | Budget check: `validate_budget_input` → `check_budget` → `format_budget` (pure, no I/O) |
 | `expense_tracker/formatters.py` | Output formats (`text`, `csv`, `json`) behind one `Formatter` interface (Strategy) |
 | `expense_tracker/models.py` | `Expense` dataclass, input validation, totals (pure functions, no I/O) |
 | `expense_tracker/storage.py` | Load/save JSON file; path from `EXPENSES_FILE` env var, default `./expenses.json` |
-| `tests/` | pytest suite; `tests/test_cli.py` covers acceptance criteria AC1–AC5 |
+| `tests/` | pytest suite; `tests/test_cli.py` covers AC1–AC5; `tests/test_budget.py` runs the shared A06 cases in `docs/a06/test-cases.csv` |
 | `docs/` | Acceptance criteria and recorded check output (`docs/evidence/`) |
 
-Dependency direction: `cli → formatters`, `cli → models`, `cli → storage → models`.
+Dependency direction: `cli → formatters`, `cli → budget → models`, `cli → models`, `cli → storage → models`.
 `models.py` must stay free of file, console and environment access.
 
 ## Setup
