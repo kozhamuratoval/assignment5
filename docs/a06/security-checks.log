@@ -1,0 +1,48 @@
+# Security checks @ 2073b01, 2026-11-30T17:09:28Z
+
+## SAST: ruff with flake8-bandit (S) and bugbear (B) rules
+$ ruff check --select S,B expense_tracker/
+All checks passed!
+[exit 0]
+$ grep -rnE "eval\(|exec\(|subprocess|os\.system|pickle|shell=True" expense_tracker/
+[exit 1 (1 = no matches)]
+$ grep -rniE "api[_-]?key|secret|password|token" --include=*.py --include=*.toml --include=*.txt . | grep -v .venv
+[exit 1 (1 = no matches)]
+
+## SCA: dependency review
+$ pip-audit -r requirements.txt
+No known vulnerabilities found
+$ grep -A3 "\[project\]" pyproject.toml   # runtime dependencies
+(no dependencies key = no runtime third-party packages)
+
+## DAST: safe runtime checks against the local CLI only (no network, no external systems)
+$ python -m expense_tracker budget food '<script>alert(1)</script>' 100
+error: spent must be a number >= 0 with at most 2 decimals
+[exit 2]
+$ python -m expense_tracker budget '<script>alert(1)</script>' 5 10
+error: unknown category: <script>alert(1)</script>
+[exit 2]
+$ python -m expense_tracker budget food '=1+1' 100
+error: spent must be a number >= 0 with at most 2 decimals
+[exit 2]
+$ python -m expense_tracker budget food 9999999 9999999
+error: value too large (max 1000000)
+[exit 2]
+$ python -m expense_tracker budget food 0.001 1
+error: spent must be a number >= 0 with at most 2 decimals
+[exit 2]
+$ python -m expense_tracker budget food '' 100
+error: spent must be a number >= 0 with at most 2 decimals
+[exit 2]
+$ python -m expense_tracker budget food 50 '100;rm'
+error: limit must be a number > 0 with at most 2 decimals
+[exit 2]
+(Correction: the first version of this probe was unquoted, so the shell itself split it and ran `rm` with no arguments, which printed 'missing operand' and deleted nothing. Re-run quoted, the app receives '100;rm' as data and rejects it.)
+$ python -m expense_tracker budget $'food\x1b[31m' 5 10
+error: unknown category: food^[[31m
+[exit 2]
+$ python -m expense_tracker budget food 0 0.01
+food: 0.0% used, 0.01 remaining - OK
+[exit 0]
+$ EXPENSES_FILE=<tmp>/e.json budget food 50 100 x3; ls <tmp>
+(empty = budget never writes data)
